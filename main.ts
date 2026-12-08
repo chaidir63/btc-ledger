@@ -13,8 +13,14 @@
 //   - Drawdown guard: it mirrors the engine's ledger exactly (BTC balance,
 //     quantities, pending orders, all in BigInt, same floors as the rules), so it
 //     knows its own equity at every line. If equity falls 2% below its peak it
-//     sells everything and stays out until equity has recovered above the trigger
-//     and 24 steps (6h) have passed since the guard fired.
+//     sells everything and stays out until equity has recovered above the
+//     trigger and 24 steps (6h) have passed since the guard fired.
+//     Deliberately no per-asset re-arm: a version that let a sold asset back in
+//     once its trend turned up and its close beat its exit close was tested and
+//     rejected — it re-buys into noise and churns (shuffled candles 0.977 vs
+//     1.034 for this design, same 1.068 on practice). In a steady decline the
+//     guard staying out is the point; a later rally is caught only if equity
+//     itself recovers, which is the fill bouncing back, not a guess.
 //   - Cooldown: after any sell it waits 8 steps before buying the same asset
 //     again, so a whipsaw cannot make it buy straight back into a falling knife.
 //
